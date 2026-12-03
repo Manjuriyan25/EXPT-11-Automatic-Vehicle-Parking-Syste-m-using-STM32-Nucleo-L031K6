@@ -1,4 +1,4 @@
-# Automatic-Vehicle-Parking-System-using-STM32-Nucleo-L031K6
+## Automatic-Vehicle-Parking-System-using-STM32-Nucleo-L031K6 
 
 ## Aim
 
@@ -118,8 +118,64 @@ The parking-slot information is also displayed on the **Wokwi Serial Monitor** u
 17. Repeat the process continuously.
 
 ---
+## Program 
+```
+
+#define TOTAL_SLOTS 4
+
+int main(void) { HAL_Init(); SystemClock_Config();
+
+MX_GPIO_Init();
+MX_TIM3_Init();
+
+HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+
+while (1)
+{
+    uint8_t slot1 = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_2);
+    uint8_t slot2 = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3);
+    uint8_t slot3 = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4);
+    uint8_t slot4 = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
+
+    int available = 0;
+
+    if (slot1 == GPIO_PIN_SET)
+        available++;
+
+    if (slot2 == GPIO_PIN_SET)
+        available++;
+
+    if (slot3 == GPIO_PIN_SET)
+        available++;
+
+    if (slot4 == GPIO_PIN_SET)
+        available++;
+
+    if (available > 0)
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0,
+                          GPIO_PIN_SET);   // Green LED
+
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1,
+                          GPIO_PIN_RESET); // Red LED
+    }
+    else
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0,
+                          GPIO_PIN_RESET);
+
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1,
+                          GPIO_PIN_SET);
+    }
+
+    HAL_Delay(100);
+}
+}
+
+```
 
 ## Circuit Connections
+
 
 ### Slot 1 Pushbutton
 
@@ -280,6 +336,8 @@ This makes it easy to understand and test the parking-control logic without requ
 ---
 
 ## Expected Output
+
+<img width="1192" height="570" alt="WhatsApp Image 2026-12-02 at 10 54 17 AM" src="https://github.com/user-attachments/assets/dda74841-6b5e-4d82-b838-df613359e445" />
 
 ### Initially – Both Slots Available
 
